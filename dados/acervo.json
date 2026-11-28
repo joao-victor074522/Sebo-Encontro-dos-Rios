@@ -1,0 +1,52 @@
+[
+  {
+    "codigo": 1,
+    "titulo": "Romance nas Margens do Rio",
+    "autor": "Marina Alves",
+    "isbn": "9780000000002",
+    "genero": "Romance",
+    "estado": "Ótimo",
+    "preco": 25.0,
+    "quantidade": 3
+  },
+  {
+    "codigo": 2,
+    "titulo": "Viagem entre Estrelas",
+    "autor": "Pedro Lima",
+    "isbn": "9780000000019",
+    "genero": "Ficção",
+    "estado": "Bom",
+    "preco": 18.5,
+    "quantidade": 2
+  },
+  {
+    "codigo": 3,
+    "titulo": "Cordel do Encontro dos Rios",
+    "autor": "José Pereira",
+    "isbn": "9780000000026",
+    "genero": "Cordel",
+    "estado": "Regular",
+    "preco": 12.0,
+    "quantidade": 1
+  },
+  {
+    "codigo": 4,
+    "titulo": "Versos da Praça",
+    "autor": "Ana Ribeiro",
+    "isbn": "9780000000033",
+    "genero": "Poesia",
+    "estado": "Bom",
+    "preco": 10.0,
+    "quantidade": 5
+  },
+  {
+    "codigo": 5,
+    "titulo": "Primeiros Passos na Matemática",
+    "autor": "Carla Sousa",
+    "isbn": "9780000000040",
+    "genero": "Didático",
+    "estado": "Ótimo",
+    "preco": 32.9,
+    "quantidade": 0
+  }
+]
