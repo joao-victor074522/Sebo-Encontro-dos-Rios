@@ -4,7 +4,13 @@ from math import isfinite
 
 from arquivo import salvar_acervo
 from dados import ESTADOS, GENEROS
-from utils import formatar_titulo, calcular_venda
+from utils import (
+    calcular_valor_acervo,
+    calcular_venda,
+    contar_generos,
+    formatar_titulo,
+    livros_estoque_baixo,
+)
 
 
 def ler_nome():
@@ -307,3 +313,31 @@ def excluir_livro(livros, isbns_usados, proximo_codigo):
     livros.pop(indice)
     isbns_usados.discard(livro["isbn"])
     print("Livro excluído.")
+
+def exibir_relatorios(livros):
+    """Exibe o relatório do acervo."""
+    print("\n=== Livros com estoque baixo ===")
+    estoque_baixo = livros_estoque_baixo(livros)
+
+    if estoque_baixo:
+        listar_acervo(estoque_baixo)
+    else:
+        print("Nenhum livro com estoque baixo.")
+
+    print("\n=== Títulos por gênero ===")
+    contagem = contar_generos(livros)
+    for genero, quantidade in contagem.items():
+        print(f"{genero}: {quantidade}")
+
+    print("\n=== Valor total do acervo ===")
+    try:
+        total = calcular_valor_acervo(livros)
+    except OverflowError:
+        total = None
+
+    if total is None or not isfinite(total):
+        print("Não foi possível calcular um valor total válido para o acervo.")
+        return
+
+    valor_formatado = f"{total:.2f}".replace(".", ",")
+    print(f"Valor total: R$ {valor_formatado}")
