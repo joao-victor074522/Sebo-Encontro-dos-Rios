@@ -2,7 +2,7 @@
 
 import dados
 from arquivo import carregar_acervo
-from crud import listar_acervo
+from crud import buscar_livro
 
 
 def main():
@@ -10,7 +10,7 @@ def main():
     dados.livros, dados.proximo_codigo = carregar_acervo()
     dados.isbns_usados = {livros["isbn"] for livros in dados.livros}
     print(f"Livros carregados: {len(dados.livros)}")
-    listar_acervo(dados.livros)
+    buscar_livro(dados.livros)
     print("Sebo Encontro dos Rios")
     print("Estrutura inicial organizada.")
     print("Próxima etapa: implementar o menu e as operações do acervo.")

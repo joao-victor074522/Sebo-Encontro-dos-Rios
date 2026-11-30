@@ -148,3 +148,36 @@ def listar_acervo(livros):
         preco = f"R$ {livro['preco']:.2f}".replace(".", ",")
 
         print(f"{livro['codigo']:<8} {titulo:<25} {livro['autor']:<20} {livro['isbn']:<13} {livro['genero']:<10} {livro['estado']:<10} {preco:<10} {livro['quantidade']:<15}")
+
+def buscar_livro(livros):
+    """Buscar livros pelo código ou por um trecho do título."""
+    if not livros:
+        print("Nenhum livro cadastrado.")
+        return
+
+    print("1 - Buscar por código")
+    print("2 - Buscar por título")
+    opcao = input("Escolha: ").strip()
+    encontrados = []
+
+    if opcao == "1":
+        codigo = ler_numero("Código: ", "codigo")
+        indice = buscar_indice(livros, codigo)
+
+        if indice != -1:
+            encontrados.append(livros[indice])
+
+    elif opcao == "2":
+        trecho = ler_texto("Trecho do título: ").casefold()
+        encontrados = [
+            livro for livro in livros
+            if trecho in livro["titulo"].casefold()
+        ]
+    else:
+        print("Opção inválida.")
+        return
+
+    if encontrados:
+        listar_acervo(encontrados)
+    else:
+        print("Nenhum livro encontrado.")
