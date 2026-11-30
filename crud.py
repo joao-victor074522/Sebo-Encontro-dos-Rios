@@ -277,3 +277,33 @@ def registrar_venda(livros, proximo_codigo):
     livros[indice] = livro_atualizado
     valor_formatado = f"{total:.2f}".replace(".", ",")
     print(f"Venda registrada. Total: R$ {valor_formatado}.")
+
+def excluir_livro(livros, isbns_usados, proximo_codigo):
+    """Exclui um livro pelo código após confirmar com o usuário."""
+    codigo = ler_numero("Código do livro: ", "codigo")
+    indice = buscar_indice(livros, codigo)
+
+    if indice == -1:
+        print("Livro não encontrado.")
+        return
+
+    livro = livros[indice]
+    print(f"Livro selecionado: {livro['titulo']}")
+
+    while True:
+        confirmacao = input("Confirma a exclusão? (S/N): "). strip().upper()
+        if confirmacao in ("S", "N"):
+            break
+        print("Digite S ou N.")
+
+    if confirmacao == "N":
+        print("Exclusão cancelada.")
+        return
+
+    acervo_atualizado = livros.copy()
+    acervo_atualizado.pop(indice)
+    salvar_acervo(acervo_atualizado, proximo_codigo)
+
+    livros.pop(indice)
+    isbns_usados.discard(livro["isbn"])
+    print("Livro excluído.")
