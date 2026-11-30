@@ -1,12 +1,13 @@
 # Sebo-Encontro-dos-Rios
 
-Projeto de um sistema de gerenciamento de livros usados pelo terminal,
-desenvolvido para a disciplina de Programação I da UNIFSA.
+Sistema de gerenciamento de livros usados pelo terminal, desenvolvido para
+a disciplina de Programação I da UNIFSA. Permite cadastrar, listar, buscar,
+editar e excluir livros, registrar vendas e consultar relatórios do acervo.
 
 ## Integrantes
 
-- Integrante 1: Arthur Barçante.
-- Integrante 2: João Victor.
+- Arthur Barçante.
+- João Victor.
 
 ## Estrutura do projeto
 
@@ -25,38 +26,52 @@ Sebo-Encontro-dos-Rios/
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `main.py` | Ponto de entrada; receberá o menu e o loop principal. |
-| `crud.py` | Leitura e validação de entradas e busca de livro por código. |
+| `main.py` | Carregamento inicial, menu principal e controle da execução. |
+| `crud.py` | Validações, cadastro, listagem, busca, edição, venda, exclusão e exibição de relatórios. |
 | `utils.py` | Formatação de títulos, cálculos e funções de relatório. |
-| `arquivo.py` | Reservado para carregar e salvar o acervo em JSON. |
+| `arquivo.py` | Leitura e gravação do acervo e do próximo código em JSON. |
 | `dados.py` | Tuplas de gêneros e estados, lista de livros e set de ISBNs. |
 | `dados/acervo.json` | Cinco registros fictícios de exemplo. |
-
-A pasta `dados/` guarda o JSON e não é um pacote Python.
-O módulo `dados.py` guarda as constantes e as coleções iniciais em memória.
 
 ## Como executar
 
 Requer Python 3, sem dependências externas. Abra um terminal na pasta do
-projeto e execute:
+projeto e execute o comando abaixo.
 
 ```sh
 python main.py
 ```
 
-Nesta etapa, o programa apresenta apenas a mensagem inicial. O menu,
-as operações CRUD, os relatórios na tela e a leitura/gravação do JSON
-serão implementados nas próximas etapas. As coleções de `dados.py`
-começam vazias; os exemplos ainda não são carregados automaticamente.
+## Menu principal
 
-## Funções já disponíveis
+1. Cadastrar livro.
+2. Listar acervo.
+3. Buscar livro.
+4. Editar livro.
+5. Registrar venda.
+6. Excluir livro.
+7. Relatórios.
+8. Sair.
 
-- Em `crud.py`, leitura e validação de nome, texto, número, ISBN, gênero e estado, além da busca do índice de um livro.
-- Em `utils.py`, formatação de títulos e as funções abaixo.
-- `calcular_venda`: aplica 20% de desconto para livros em estado Regular.
-- `livros_estoque_baixo`: filtra livros com até duas unidades em estoque.
-- `contar_generos`: conta títulos por gênero.
-- `calcular_valor_acervo`: soma preço × quantidade do estoque.
+O menu reaparece após cada operação. Uma opção inválida exibe uma mensagem
+e permite tentar novamente. A opção 8 encerra o programa com uma despedida.
 
-Ao separar o código, foram corrigidos o retorno das quantidades/códigos
-válidos e o nome do parâmetro usado na verificação de ISBN duplicado.
+A busca aceita o código ou um trecho do título, sem diferenciar maiúsculas
+e minúsculas. Na edição, pressione Enter para manter o valor atual de um
+campo. Na exclusão, use `S` para confirmar e liberar o ISBN ou `N` para
+cancelar.
+
+As vendas respeitam a quantidade disponível e aplicam 20% de desconto aos
+livros em estado Regular. Os relatórios mostram livros com até duas
+unidades, quantidade de títulos por gênero e valor total do estoque.
+
+## Armazenamento dos dados
+
+O acervo é carregado automaticamente de `dados/acervo.json` ao iniciar.
+O repositório inclui cinco registros fictícios de exemplo. Se o arquivo
+não existir, o sistema avisa e começa com o acervo vazio.
+
+Cada cadastro, edição, venda ou exclusão é salvo automaticamente nesse
+arquivo. O próximo código também é salvo para impedir sua reutilização
+após exclusões e reinícios. Ao abrir o programa novamente, as alterações
+anteriores são carregadas.

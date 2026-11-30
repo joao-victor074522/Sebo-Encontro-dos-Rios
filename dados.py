@@ -13,6 +13,6 @@ GENEROS = (
 
 ESTADOS = ("Ótimo", "Bom", "Regular")
 
-# Estas coleções receberão os dados quando o carregamento for implementado.
+# O programa preenche estas coleções ao carregar o acervo.
 livros = []
 isbns_usados = set()

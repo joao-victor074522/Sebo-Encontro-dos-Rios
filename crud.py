@@ -22,8 +22,9 @@ def ler_nome():
             return nome
         print("Informe nome e sobrenome!")
 
+
 def ler_texto(mensagem, atual=None):
-    """Solicita um texto e rejeita entradas vazias."""
+    """Lê um texto preenchido ou mantém o atual ao pressionar Enter."""
     while True:
         texto = input(mensagem).strip()
         if texto == "" and atual is not None:
@@ -31,6 +32,7 @@ def ler_texto(mensagem, atual=None):
         if texto != "":
             return texto
         print("O campo não pode ficar vazio!")
+
 
 def ler_numero(mensagem, tipo, atual=None):
     """Lê um número válido ou mantém o valor atual ao pressionar Enter."""
@@ -59,6 +61,7 @@ def ler_numero(mensagem, tipo, atual=None):
         except ValueError:
             print("Digite um número válido!")
 
+
 def ler_isbn(isbns_usados, atual=None):
     """Lê um ISBN válido e único ou mantém o atual ao pressionar Enter."""
     # Correção: o nome consultado diferia do parâmetro e causava NameError.
@@ -76,6 +79,7 @@ def ler_isbn(isbns_usados, atual=None):
             print("ISBN já cadastrado!")
         else:
             return isbn
+
 
 def ler_genero(atual=None):
     """Lê um gênero aceito ou mantém o atual ao pressionar Enter."""
@@ -99,6 +103,7 @@ def ler_genero(atual=None):
         except ValueError:
             print("Digite uma opção válida!")
 
+
 def ler_estado(atual=None):
     """Lê um estado de conservação ou mantém o atual ao pressionar Enter."""
     while True:
@@ -121,6 +126,7 @@ def ler_estado(atual=None):
         except ValueError:
             print("Digite uma opção válida!")
 
+
 def buscar_indice(livros, codigo):
     """Retorna o índice do livro pelo código, ou -1 se não existir."""
     for indice in range(len(livros)):
@@ -128,8 +134,9 @@ def buscar_indice(livros, codigo):
             return indice
     return -1
 
+
 def cadastrar_livros(livros, isbns_usados, proximo_codigo):
-    """Cadastra um livro e retorna próximo código."""
+    """Cadastra um livro e retorna o próximo código."""
     titulo = ler_texto("Título: ")
     autor = ler_texto("Autor: ")
     isbn = ler_isbn(isbns_usados)
@@ -157,6 +164,7 @@ def cadastrar_livros(livros, isbns_usados, proximo_codigo):
     print(f"Livro cadastrado com o código {proximo_codigo}.")
     return codigo_seguinte
 
+
 def listar_acervo(livros):
     """Exibe a lista de livros cadastrados."""
     if not livros:
@@ -182,8 +190,9 @@ def listar_acervo(livros):
             f"{livro['quantidade']:<15}"
         )
 
+
 def buscar_livro(livros):
-    """Buscar livros pelo código ou por um trecho do título."""
+    """Busca livros pelo código ou por um trecho do título."""
     if not livros:
         print("Nenhum livro cadastrado.")
         return
@@ -215,9 +224,9 @@ def buscar_livro(livros):
     else:
         print("Nenhum livro encontrado.")
 
-def editar_livro(livros, isbns_usados, proximo_codigo):
-    """Edita um livro pelo código e salva o acervo"""
 
+def editar_livro(livros, isbns_usados, proximo_codigo):
+    """Edita um livro pelo código e salva o acervo."""
     codigo = ler_numero("Código do livro: ", "codigo")
     indice = buscar_indice(livros, codigo)
 
@@ -233,7 +242,10 @@ def editar_livro(livros, isbns_usados, proximo_codigo):
     outros_isbns = isbns_usados - {isbn_atual}
     livro_editado = livro_atual.copy()
 
-    livro_editado["titulo"] = ler_texto(f"Título [{livro_atual['titulo']}]: ", atual=livro_atual["titulo"],)
+    livro_editado["titulo"] = ler_texto(
+        f"Título [{livro_atual['titulo']}]: ",
+        atual=livro_atual["titulo"],
+    )
     livro_editado["autor"] = ler_texto("Autor: ", atual=livro_atual["autor"])
     livro_editado["isbn"] = ler_isbn(outros_isbns, atual=isbn_atual)
     livro_editado["genero"] = ler_genero(atual=livro_atual["genero"])
@@ -254,8 +266,9 @@ def editar_livro(livros, isbns_usados, proximo_codigo):
     isbns_usados.add(livro_editado["isbn"])
     print("Livro atualizado.")
 
+
 def registrar_venda(livros, proximo_codigo):
-    """Registrar uma venda, atualiza o estoque e mostre o total."""
+    """Registra a venda, atualiza o estoque e mostra o total."""
     codigo = ler_numero("Código do livro: ", "codigo")
     indice = buscar_indice(livros, codigo)
 
@@ -294,6 +307,7 @@ def registrar_venda(livros, proximo_codigo):
     valor_formatado = f"{total:.2f}".replace(".", ",")
     print(f"Venda registrada. Total: R$ {valor_formatado}.")
 
+
 def excluir_livro(livros, isbns_usados, proximo_codigo):
     """Exclui um livro pelo código após confirmar com o usuário."""
     codigo = ler_numero("Código do livro: ", "codigo")
@@ -307,7 +321,7 @@ def excluir_livro(livros, isbns_usados, proximo_codigo):
     print(f"Livro selecionado: {livro['titulo']}")
 
     while True:
-        confirmacao = input("Confirma a exclusão? (S/N): "). strip().upper()
+        confirmacao = input("Confirma a exclusão? (S/N): ").strip().upper()
         if confirmacao in ("S", "N"):
             break
         print("Digite S ou N.")
@@ -324,8 +338,9 @@ def excluir_livro(livros, isbns_usados, proximo_codigo):
     isbns_usados.discard(livro["isbn"])
     print("Livro excluído.")
 
+
 def exibir_relatorios(livros):
-    """Exibe o relatório do acervo."""
+    """Exibe os relatórios de estoque, gêneros e valor do acervo."""
     print("\n=== Livros com estoque baixo ===")
     estoque_baixo = livros_estoque_baixo(livros)
 
