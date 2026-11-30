@@ -163,14 +163,24 @@ def listar_acervo(livros):
         print("Nenhum livro cadastrado.")
         return
 
+    largura_autor = max(20, max(len(livro["autor"]) for livro in livros))
     print("\n====ACERVOS DE LIVROS ====")
-    print(f"{'Código':<8} {'Título':<25} {'Autor':<20} {'ISBN':<13} {'Gênero':<10} {'Estado':<10} {'Preço':<10} {'Qtd. Estoque':<15}")
+    print(
+        f"{'Código':<8} {'Título':<25} {'Autor':<{largura_autor}} "
+        f"{'ISBN':<13} {'Gênero':<10} {'Estado':<10} {'Preço':<10} "
+        f"{'Qtd. Estoque':<15}"
+    )
 
     for livro in livros:
         titulo = formatar_titulo(livro["titulo"])
         preco = f"R$ {livro['preco']:.2f}".replace(".", ",")
 
-        print(f"{livro['codigo']:<8} {titulo:<25} {livro['autor']:<20} {livro['isbn']:<13} {livro['genero']:<10} {livro['estado']:<10} {preco:<10} {livro['quantidade']:<15}")
+        print(
+            f"{livro['codigo']:<8} {titulo:<25} "
+            f"{livro['autor']:<{largura_autor}} {livro['isbn']:<13} "
+            f"{livro['genero']:<10} {livro['estado']:<10} {preco:<10} "
+            f"{livro['quantidade']:<15}"
+        )
 
 def buscar_livro(livros):
     """Buscar livros pelo código ou por um trecho do título."""
