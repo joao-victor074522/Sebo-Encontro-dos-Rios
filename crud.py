@@ -14,20 +14,24 @@ def ler_nome():
             return nome
         print("Informe nome e sobrenome!")
 
-def ler_texto(mensagem):
+def ler_texto(mensagem, atual=None):
     """Solicita um texto e rejeita entradas vazias."""
     while True:
         texto = input(mensagem).strip()
-
+        if texto == "" and atual is not None:
+            return atual
         if texto != "":
             return texto
         print("O campo não pode ficar vazio!")
 
-def ler_numero(mensagem, tipo):
-    """Lê preço positivo, quantidade não negativa ou código positivo."""
+def ler_numero(mensagem, tipo, atual=None):
+    """Lê um número válido ou mantém o valor atual ao pressionar Enter."""
     while True:
         try:
-            entrada = input(mensagem)
+            entrada = input(mensagem).strip()
+            if entrada == "" and atual is not None:
+                return atual
+
             if tipo == "preco":
                 numero = float(entrada)
                 if numero > 0:
@@ -47,11 +51,14 @@ def ler_numero(mensagem, tipo):
         except ValueError:
             print("Digite um número válido!")
 
-def ler_isbn(isbns_usados):
-    """Solicita um ISBN de 13 dígitos que ainda não esteja cadastrado."""
+def ler_isbn(isbns_usados, atual=None):
+    """Lê um ISBN válido e único ou mantém o atual ao pressionar Enter."""
     # Correção: o nome consultado diferia do parâmetro e causava NameError.
     while True:
         isbn = input("ISBN do livro: ").strip()
+
+        if isbn == "" and atual is not None:
+            return atual
 
         if len(isbn) != 13:
             print("O ISBN deve possuir 13 dígitos!")
@@ -62,8 +69,8 @@ def ler_isbn(isbns_usados):
         else:
             return isbn
 
-def ler_genero():
-    """Solicita a escolha de um dos gêneros aceitos."""
+def ler_genero(atual=None):
+    """Lê um gênero aceito ou mantém o atual ao pressionar Enter."""
     while True:
         print("\n==== GÊNEROS ====")
 
@@ -71,7 +78,11 @@ def ler_genero():
             print(str(indice + 1) + " - " + GENEROS[indice])
 
         try:
-            opcao = int(input("Escolha o gênero: "))
+            entrada = input("Escolha o gênero: ").strip()
+            if entrada == "" and atual is not None:
+                return atual
+
+            opcao = int(entrada)
             if 1 <= opcao <= len(GENEROS):
                 genero = GENEROS[opcao - 1]
                 print("Gênero selecionado: " + genero)
@@ -80,8 +91,8 @@ def ler_genero():
         except ValueError:
             print("Digite uma opção válida!")
 
-def ler_estado():
-    """Solicita a escolha de um estado de conservação aceito."""
+def ler_estado(atual=None):
+    """Lê um estado de conservação ou mantém o atual ao pressionar Enter."""
     while True:
         print("\n==== ESTADOS DE CONSERVAÇÃO ====")
 
@@ -89,7 +100,11 @@ def ler_estado():
             print(str(indice + 1) + " - " + ESTADOS[indice])
 
         try:
-            opcao = int(input("Escolha o estado: "))
+            entrada = input("Escolha o estado: ").strip()
+            if entrada == "" and atual is not None:
+                return atual
+
+            opcao = int(entrada)
             if 1 <= opcao <= len(ESTADOS):
                 estado = ESTADOS[opcao - 1]
                 print("Estado selecionado: " + estado)
@@ -181,3 +196,42 @@ def buscar_livro(livros):
         listar_acervo(encontrados)
     else:
         print("Nenhum livro encontrado.")
+
+def editar_livro(livros, isbns_usados, proximo_codigo):
+    """Edita um livro pelo código e salva o acervo"""
+
+    codigo = ler_numero("Código do livro: ", "codigo")
+    indice = buscar_indice(livros, codigo)
+
+    if indice == -1:
+        print("Livro não encontrado.")
+        return
+
+    livro_atual = livros[indice]
+    listar_acervo([livro_atual])
+    print("Pressione Enter para manter o valor atual.")
+
+    isbn_atual = livro_atual["isbn"]
+    outros_isbns = isbns_usados - {isbn_atual}
+    livro_editado = livro_atual.copy()
+
+    livro_editado["titulo"] = ler_texto(f"Título [{livro_atual['titulo']}]: ", atual=livro_atual["titulo"],)
+    livro_editado["autor"] = ler_texto("Autor: ", atual=livro_atual["autor"])
+    livro_editado["isbn"] = ler_isbn(outros_isbns, atual=isbn_atual)
+    livro_editado["genero"] = ler_genero(atual=livro_atual["genero"])
+    livro_editado["estado"] = ler_estado(atual=livro_atual["estado"])
+    livro_editado["preco"] = ler_numero(
+        "Preço: R$ ", "preco", atual=livro_atual["preco"]
+    )
+    livro_editado["quantidade"] = ler_numero(
+        "Quantidade: ", "quantidade", atual=livro_atual["quantidade"]
+    )
+
+    livros_atualizados = livros.copy()
+    livros_atualizados[indice] = livro_editado
+    salvar_acervo(livros_atualizados, proximo_codigo)
+
+    livros[indice] = livro_editado
+    isbns_usados.discard(isbn_atual)
+    isbns_usados.add(livro_editado["isbn"])
+    print("Livro atualizado.")
