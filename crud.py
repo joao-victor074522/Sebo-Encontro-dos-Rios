@@ -1,8 +1,10 @@
 """Leitura, validação de entradas e consulta do acervo."""
 
+from math import isfinite
+
 from arquivo import salvar_acervo
 from dados import ESTADOS, GENEROS
-from utils import formatar_titulo
+from utils import formatar_titulo, calcular_venda
 
 
 def ler_nome():
@@ -34,7 +36,7 @@ def ler_numero(mensagem, tipo, atual=None):
 
             if tipo == "preco":
                 numero = float(entrada)
-                if numero > 0:
+                if isfinite(numero) and numero > 0:
                     return numero
             elif tipo == "quantidade":
                 numero = int(entrada)
@@ -235,3 +237,43 @@ def editar_livro(livros, isbns_usados, proximo_codigo):
     isbns_usados.discard(isbn_atual)
     isbns_usados.add(livro_editado["isbn"])
     print("Livro atualizado.")
+
+def registrar_venda(livros, proximo_codigo):
+    """Registrar uma venda, atualiza o estoque e mostre o total."""
+    codigo = ler_numero("Código do livro: ", "codigo")
+    indice = buscar_indice(livros, codigo)
+
+    if indice == -1:
+        print("Livro não encontrado.")
+        return
+
+    livro = livros[indice]
+    quantidade = ler_numero("Quantidade vendida: ", "quantidade")
+
+    if quantidade == 0:
+        print("A quantidade vendida deve ser maior que zero.")
+        return
+
+    if quantidade > livro["quantidade"]:
+        print(f"Estoque insuficiente. Disponível: {livro['quantidade']}.")
+        return
+
+    try:
+        total = calcular_venda(livro["preco"], quantidade, livro["estado"])
+    except OverflowError:
+        total = None
+
+    if total is None or not isfinite(total):
+        print("Não foi possível calcular um total válido para a venda.")
+        return
+
+    livro_atualizado = livro.copy()
+    livro_atualizado["quantidade"] -= quantidade
+
+    acervo_atualizado = livros.copy()
+    acervo_atualizado[indice] = livro_atualizado
+    salvar_acervo(acervo_atualizado, proximo_codigo)
+
+    livros[indice] = livro_atualizado
+    valor_formatado = f"{total:.2f}".replace(".", ",")
+    print(f"Venda registrada. Total: R$ {valor_formatado}.")
