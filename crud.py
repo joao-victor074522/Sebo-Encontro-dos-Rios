@@ -1,6 +1,8 @@
 """Leitura, validação de entradas e consulta do acervo."""
 
+from arquivo import salvar_acervo
 from dados import ESTADOS, GENEROS
+from utils import formatar_titulo
 
 
 def ler_nome():
@@ -103,3 +105,46 @@ def buscar_indice(livros, codigo):
             return indice
     return -1
 
+def cadastrar_livros(livros, isbns_usados, proximo_codigo):
+    """Cadastra um livro e retorna próximo código."""
+    titulo = ler_texto("Título: ")
+    autor = ler_texto("Autor: ")
+    isbn = ler_isbn(isbns_usados)
+    genero = ler_genero()
+    estado = ler_estado()
+    preco = ler_numero("Preço: R$", "preco")
+    quantidade = ler_numero("Quantidade: ", "quantidade")
+
+    livro = {
+        "codigo": proximo_codigo,
+        "titulo": titulo,
+        "autor": autor,
+        "isbn": isbn,
+        "genero": genero,
+        "estado": estado,
+        "preco": preco,
+        "quantidade": quantidade,
+    }
+
+    codigo_seguinte = proximo_codigo + 1
+    salvar_acervo(livros + [livro], codigo_seguinte)
+
+    livros.append(livro)
+    isbns_usados.add(isbn)
+    print(f"Livro cadastrado com o código {proximo_codigo}.")
+    return codigo_seguinte
+
+def listar_acervo(livros):
+    """Exibe a lista de livros cadastrados."""
+    if not livros:
+        print("Nenhum livro cadastrado.")
+        return
+
+    print("\n====ACERVOS DE LIVROS ====")
+    print(f"{'Código':<8} {'Título':<25} {'Autor':<20} {'ISBN':<13} {'Gênero':<10} {'Estado':<10} {'Preço':<10} {'Qtd. Estoque':<15}")
+
+    for livro in livros:
+        titulo = formatar_titulo(livro["titulo"])
+        preco = f"R$ {livro['preco']:.2f}".replace(".", ",")
+
+        print(f"{livro['codigo']:<8} {titulo:<25} {livro['autor']:<20} {livro['isbn']:<13} {livro['genero']:<10} {livro['estado']:<10} {preco:<10} {livro['quantidade']:<15}")
