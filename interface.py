@@ -2,6 +2,8 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from arquivo import carregar_acervo
 from utils import formatar_titulo, calcular_valor_acervo
+from dados import GENEROS, ESTADOS
+from crud import cadastrar_registro
 
 def preencher_tabela(tabela, livros):
     # Exibe os livros cadastrados na tabela.
@@ -18,9 +20,124 @@ def preencher_tabela(tabela, livros):
             livro["quantidade"]
         ))
 
+def abrir_cadastro(janela, ao_salvar):
+    # Abre uma janela para cadastrar um novo livro.
+
+    cadastro = tk.Toplevel(janela)
+    cadastro.title("Cadastrar livro")
+    cadastro.geometry("450x620")
+    cadastro.resizable(False, False)
+    cadastro.configure(bg="#F4F0E7")
+
+    cadastro.transient(janela)
+    cadastro.grab_set()
+
+    titulo = tk.Label(
+        cadastro,
+        text="Cadastrar livro",
+        font=("Arial", 22, "bold"),
+        bg="#F4F0E7",
+        fg="#213D33"
+    )
+    titulo.pack(pady=15)
+
+    formulario = tk.Frame(cadastro, bg="#F4F0E7")
+    formulario.pack(fill="x", padx=25)
+
+    campos = (
+        ("titulo", "Título"),
+        ("autor", "Autor"),
+        ("isbn", "ISBN"),
+        ("genero", "Gênero"),
+        ("estado", "Estado de conservação"),
+        ("preco", "Preço (R$)"),
+        ("quantidade", "Quantidade em estoque")
+    )
+
+    entradas = {}
+    for chave, texto in campos:
+        rotulo = tk.Label(
+            formulario,
+            text=texto,
+            font=("Arial", 11, "bold"),
+            bg="#F4F0E7",
+            fg="#213D33"
+        )
+        rotulo.pack(anchor="w", pady=(8, 2))
+
+        if chave == "genero":
+            entrada = ttk.Combobox(
+                formulario,
+                values=GENEROS,
+                state="readonly",
+                font=("Arial", 11)
+            )
+        elif chave == "estado":
+            entrada = ttk.Combobox(
+                formulario,
+                values=ESTADOS,
+                state="readonly",
+                font=("Arial", 11)
+            )
+        else:
+            entrada = tk.Entry(
+                formulario,
+                font=("Arial", 11)
+            )
+
+        entrada.pack(fill="x", ipady=3)
+        entradas[chave] = entrada
+    def salvar():
+        # Envia os dados preenchidos para o cadastro.
+        dados = {chave: entrada.get() for chave, entrada in entradas.items()}
+        try:
+            ao_salvar(dados)
+        except ValueError as erro:
+            messagebox.showerror(
+                "Dados inválidos", str(erro), parent=cadastro
+            )
+            return
+        except OSError as erro:
+            messagebox.showerror(
+                "Erro ao salvar", str(erro), parent=cadastro
+            )
+            return
+
+        messagebox.showinfo(
+            "Sucesso", "Livro cadastrado com sucesso!", parent=cadastro
+        )
+
+        cadastro.destroy()
+    botao_salvar = tk.Button(
+        cadastro,
+        text="Salvar livro",
+        command=salvar,
+        font=("Arial", 12),
+        bg="#345447",
+        fg="white",
+        cursor="hand2",
+        relief="flat"
+    )
+    botao_salvar.pack(fill="x", padx=25, pady=(20, 5))
+
+    botao_cancelar = tk.Button(
+        cadastro,
+        text="Cancelar",
+        command=cadastro.destroy,
+        font=("Arial", 12),
+        bg="#DEDAD0",
+        relief="flat",
+        cursor="hand2"
+    )
+    botao_cancelar.pack(fill="x", pady=25, padx=5)
+
+
+
+
 def main():
     # Cria a interface gráfica do sistema.
     livros, proximo_codigo = carregar_acervo()
+    isbns_usados = {livro["isbn"] for livro in livros}
 
     janela = tk.Tk()
     janela.title("Sebo Encontro dos Rios")
@@ -74,6 +191,8 @@ def main():
         )
 
         botao.pack(fill="x", pady=15, padx=5)
+        if opcao == "Cadastrar livro":
+            botao_cadastrar = botao
     botao_sair = tk.Button(
         menu,
         text="Sair do sistema",
@@ -152,6 +271,32 @@ def main():
 
     tabela.pack(fill="both", expand=True, padx=20, pady=20)
     preencher_tabela(tabela, livros)
+
+    def atualizar_acervo():
+        # atualiza a tabela e as informações do acervo.
+        preencher_tabela(tabela, livros)
+        informacoes.configure(
+            text=f"Títulos cadastrados: {len(livros)}"
+        )
+        valor = calcular_valor_acervo(livros)
+
+        valor_acervo.configure(
+            text=f"Valor do acervo: R$ {valor:.2f}"
+        )
+
+    def salvar_cadastro(dados):
+        # Cadastra o livro e atualiza a tabela.
+        nonlocal proximo_codigo
+
+        proximo_codigo = cadastrar_registro(
+            livros, isbns_usados, proximo_codigo, dados
+        )
+        atualizar_acervo()
+
+    botao_cadastrar.configure(
+        state="normal",
+        command=lambda: abrir_cadastro(janela, salvar_cadastro)
+    )
 
     janela.mainloop()
 
