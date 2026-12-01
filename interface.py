@@ -6,6 +6,7 @@ from dados import GENEROS, ESTADOS
 from crud import cadastrar_registro
 from crud import consultar_livros
 from crud import editar_registro, excluir_registro
+from crud import registrar_venda_registro, calcular_total_venda
 
 def preencher_tabela(tabela, livros):
     # Exibe os livros cadastrados na tabela.
@@ -297,6 +298,164 @@ def selecionar_livro(janela, tabela, livros):
 
     return None
 
+def abrir_venda(janela, livro, ao_vender):
+    # Abre a janela de registro de venda.
+
+    venda = tk.Toplevel(janela)
+    venda.title("Registrar venda")
+    venda.geometry("450x500")
+    venda.resizable(False, False)
+    venda.configure(bg="#F4F0E7")
+
+    venda.transient(janela)
+    venda.grab_set()
+
+    titulo = tk.Label(
+        venda,
+        text="Registrar venda",
+        font=("Arial", 22, "bold"),
+        bg="#F4F0E7",
+        fg="#213D33"
+    )
+    titulo.pack(pady=15)
+
+    nome_livro = tk.Label(
+        venda,
+        text=livro["titulo"],
+        font=("Arial", 15, "bold"),
+        bg="#F4F0E7",
+        fg="#213D33",
+        wraplength=400
+    )
+    nome_livro.pack(pady=5)
+
+    informacoes = (
+        f"Preço unitário: R$ {livro['preco']:.2f}",
+        f"Estado: {livro['estado']}",
+        f"Estoque disponível: {livro['quantidade']}"
+    )
+
+    for texto in informacoes:
+        tk.Label(
+            venda,
+            text=texto,
+            font=("Arial", 12),
+            bg="#F4F0E7",
+            fg="#213D33"
+        ).pack(pady=5)
+
+    tk.Label(
+        venda,
+        text="Quantidade vendida:",
+        font=("Arial", 12, "bold"),
+        bg="#F4F0E7",
+        fg="#213D33"
+    ).pack(pady=(15, 5))
+
+    quantidade_var = tk.StringVar(value="1")
+
+    entrada_quantidade = tk.Entry(
+        venda,
+        textvariable=quantidade_var,
+        font=("Arial", 12),
+        justify="center"
+    )
+
+    entrada_quantidade.pack(fill="x", padx=25, ipady=4)
+
+    if livro["estado"] == "Regular":
+        texto_desconto = "Desconto aplicado: 20%"
+    else:
+        texto_desconto = "Sem desconto"
+
+    tk.Label(
+        venda,
+        text=texto_desconto,
+        font=("Arial", 11),
+        bg="#F4F0E7",
+        fg="#486C59"
+    ).pack(pady=10)
+
+    valor_total = tk.Label(
+        venda,
+        text="Valor total: R$ 0.00",
+        font=("Arial", 18, "bold"),
+        bg="#F4F0E7",
+        fg="#213D33"
+    )
+
+    valor_total.pack(pady=10)
+
+    def atualizar_total(*args):
+        # Atualiza o valor conforme a quantidade digitada.
+
+        try:
+            quantidade = int(quantidade_var.get())
+            total = calcular_total_venda(livro, quantidade)
+            valor_total.configure(
+                text=f"Valor total: R$ {total:.2f}"
+            )
+        except ValueError:
+            valor_total.configure(
+                text="Quantidade inválida!"
+            )
+    quantidade_var.trace_add("write", atualizar_total)
+    atualizar_total()
+
+    def confirmar():
+        # Confirma a venda do livro.
+
+        try:
+            quantidade = int(quantidade_var.get())
+            total = ao_vender(quantidade)
+        except ValueError as erro:
+            messagebox.showerror(
+                "Venda inválida",
+                str(erro),
+                parent=venda
+            )
+            return
+        except OSError as erro:
+            messagebox.showerror(
+                "Erro ao salvar",
+                str(erro),
+                parent=venda
+            )
+            return
+
+        messagebox.showinfo(
+            "Sucesso",
+            f"Venda registrada!\nTotal: R$ {total:.2f}",
+            parent=venda
+        )
+
+        venda.destroy()
+
+    botao_confirmar = tk.Button(
+        venda,
+        text="Confirmar venda",
+        command=confirmar,
+        font=("Arial", 12),
+        bg="#345447",
+        fg="white",
+        relief="flat",
+        cursor="hand2"
+    )
+
+    botao_confirmar.pack(fill="x", padx=25, pady=(15,5))
+
+    botao_cancelar = tk.Button(
+        venda,
+        text="Cancelar",
+        command=venda.destroy,
+        font=("Arial", 12),
+        bg="#DEDAD0",
+        relief="flat",
+        cursor="hand2"
+    )
+
+    botao_cancelar.pack(fill="x", padx=25, pady=5)
+
 def main():
     # Cria a interface gráfica do sistema.
     livros, proximo_codigo = carregar_acervo()
@@ -362,6 +521,8 @@ def main():
             botao_buscar = botao
         elif opcao == "Editar livro":
             botao_editar = botao
+        elif opcao == "Registar venda":
+            botao_venda = botao
         elif opcao == "Excluir livro":
             botao_excluir = botao
     botao_sair = tk.Button(
@@ -545,6 +706,43 @@ def main():
     botao_excluir.configure(
         state="normal",
         command=excluir_selecionado
+    )
+
+    def vender_selecionado():
+        # Registra a venda do livro selecionado:
+
+        livro = selecionar_livro(janela, tabela, livros)
+
+        if livro is None:
+            return
+        
+        if livro["quantidade"] == 0:
+            messagebox.showwarning(
+                "Estoque",
+                "Este livro está sem estoque!",
+                parent=janela
+            )
+            return
+
+        def salvar_venda(quantidade):
+            # Salva a venda e atualiza o acervo.
+
+            total = registrar_venda_registro(
+                livros,
+                proximo_codigo,
+                livro["codigo"],
+                quantidade
+            )
+
+            atualizar_acervo()
+
+            return total
+
+        abrir_venda(janela, livro, salvar_venda)
+
+    botao_venda.configure(
+        state="normal",
+        command=vender_selecionado
     )
 
     janela.mainloop()
