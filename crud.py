@@ -134,9 +134,8 @@ def buscar_indice(livros, codigo):
             return indice
     return -1
 
-def cadastrar_registro(livros, isbns_usados, proximo_codigo, dados):
-    # Valida, cadastra e salva um livro no acervo.
-
+def validar_dados(dados, isbns_usados):
+    # Valida os dados do livro antes de cadastrá-lo.
     titulo = dados["titulo"].strip()
     autor = dados["autor"].strip()
     isbn = dados["isbn"].strip()
@@ -167,8 +166,7 @@ def cadastrar_registro(livros, isbns_usados, proximo_codigo, dados):
     if quantidade < 0:
         raise ValueError("Quantidade não pode ser negativa!")
 
-    livro = {
-        "codigo": proximo_codigo,
+    return {
         "titulo": titulo,
         "autor": autor,
         "isbn": isbn,
@@ -178,11 +176,18 @@ def cadastrar_registro(livros, isbns_usados, proximo_codigo, dados):
         "quantidade": quantidade,
     }
 
+def cadastrar_registro(livros, isbns_usados, proximo_codigo, dados):
+    # Valida, cadastra e salva um livro no acervo.
+
+    livro = validar_dados(dados, isbns_usados)
+    livro["codigo"] = proximo_codigo
+
     codigo_seguinte = proximo_codigo + 1
+
     salvar_acervo(livros + [livro], codigo_seguinte)
 
     livros.append(livro)
-    isbns_usados.add(isbn)
+    isbns_usados.add(livro["isbn"])
 
     return codigo_seguinte
 
@@ -285,6 +290,27 @@ def buscar_livro(livros):
     else:
         print("Nenhum livro encontrado.")
 
+def editar_registro(livros, isbns_usados, proximo_codigo, codigo, dados):
+    # Valida, edita e salva um livro no acervo.
+    indice = buscar_indice(livros, codigo)
+
+    if indice == -1:
+        raise ValueError("Livro não encontrado.")
+
+    isbn_atual = livros[indice]["isbn"]
+    outros_isbns = isbns_usados - {isbn_atual}
+
+    livro_editado = validar_dados(dados, outros_isbns)
+    livro_editado["codigo"] = codigo
+
+    livros_atualizados = livros.copy()
+    livros_atualizados[indice] = livro_editado
+
+    salvar_acervo(livros_atualizados, proximo_codigo)
+
+    livros[indice] = livro_editado
+    isbns_usados.discard(isbn_atual)
+    isbns_usados.add(livro_editado["isbn"])
 
 def editar_livro(livros, isbns_usados, proximo_codigo):
     """Edita um livro pelo código e salva o acervo."""
@@ -318,14 +344,8 @@ def editar_livro(livros, isbns_usados, proximo_codigo):
         "Quantidade: ", "quantidade", atual=livro_atual["quantidade"]
     )
 
-    livros_atualizados = livros.copy()
-    livros_atualizados[indice] = livro_editado
-    salvar_acervo(livros_atualizados, proximo_codigo)
-
-    livros[indice] = livro_editado
-    isbns_usados.discard(isbn_atual)
-    isbns_usados.add(livro_editado["isbn"])
-    print("Livro atualizado.")
+    editar_registro(livros, isbns_usados, proximo_codigo, codigo, livro_editado)
+    print("Livro atualizado com sucesso.")
 
 
 def registrar_venda(livros, proximo_codigo):
@@ -368,6 +388,22 @@ def registrar_venda(livros, proximo_codigo):
     valor_formatado = f"{total:.2f}".replace(".", ",")
     print(f"Venda registrada. Total: R$ {valor_formatado}.")
 
+def excluir_registro(livros, isbns_usados, proximo_codigo, codigo):
+    # Remove um livro e salva o acervo atualizado.
+
+    indice = buscar_indice(livros, codigo)
+    if indice == -1:
+        raise ValueError("Livro não encontrado!")
+
+    livro = livros[indice]
+
+    acervo_atualizado = livros.copy()
+    acervo_atualizado.pop(indice)
+
+    salvar_acervo(acervo_atualizado, proximo_codigo)
+
+    livros.pop(indice)
+    isbns_usados.discard(livro["isbn"])
 
 def excluir_livro(livros, isbns_usados, proximo_codigo):
     """Exclui um livro pelo código após confirmar com o usuário."""
@@ -391,14 +427,8 @@ def excluir_livro(livros, isbns_usados, proximo_codigo):
         print("Exclusão cancelada.")
         return
 
-    acervo_atualizado = livros.copy()
-    acervo_atualizado.pop(indice)
-    salvar_acervo(acervo_atualizado, proximo_codigo)
-
-    livros.pop(indice)
-    isbns_usados.discard(livro["isbn"])
-    print("Livro excluído.")
-
+    excluir_livro(livros, isbns_usados, proximo_codigo, codigo)
+    print("Livro excluido.")
 
 def exibir_relatorios(livros):
     """Exibe os relatórios de estoque, gêneros e valor do acervo."""
