@@ -357,7 +357,7 @@ def calcular_total_venda(livro, quantidade):
 
     if quantidade > livro["quantidade"]:
         raise ValueError(
-            f"Estoque insuficiente. Disponível: {livro[quantidade]}."
+            f"Estoque insuficiente. Disponível: {livro['quantidade']}."
         )
 
     try:
