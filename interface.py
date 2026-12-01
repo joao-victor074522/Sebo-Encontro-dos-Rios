@@ -5,6 +5,7 @@ from utils import formatar_titulo, calcular_valor_acervo
 from dados import GENEROS, ESTADOS
 from crud import cadastrar_registro
 from crud import consultar_livros
+from crud import editar_registro, excluir_registro
 
 def preencher_tabela(tabela, livros):
     # Exibe os livros cadastrados na tabela.
@@ -21,10 +22,23 @@ def preencher_tabela(tabela, livros):
             livro["quantidade"]
         ))
 
-def abrir_cadastro(janela, ao_salvar):
+def abrir_cadastro(janela, ao_salvar, livro_atual=None):
     # Abre uma janela para cadastrar um novo livro.
 
     cadastro = tk.Toplevel(janela)
+    if livro_atual is None:
+            texto_titulo = "Cadastrar livro"
+            texto_cabecalho = "Novo livro"
+            texto_botao = "Salvar livro"
+            mensagem_sucesso = "Livro cadastrado com sucesso!"
+    
+    else:
+            texto_titulo = "Editar livro"
+            texto_cabecalho = "Editar livro"
+            texto_botao = "Salvar alterações"
+            mensagem_sucesso = "Livro atualizado com sucesso!"
+    
+    cadastro.title(texto_titulo)
     cadastro.title("Cadastrar livro")
     cadastro.geometry("450x620")
     cadastro.resizable(False, False)
@@ -35,7 +49,7 @@ def abrir_cadastro(janela, ao_salvar):
 
     titulo = tk.Label(
         cadastro,
-        text="Cadastrar livro",
+        text=texto_cabecalho,
         font=("Arial", 22, "bold"),
         bg="#F4F0E7",
         fg="#213D33"
@@ -88,6 +102,11 @@ def abrir_cadastro(janela, ao_salvar):
 
         entrada.pack(fill="x", ipady=3)
         entradas[chave] = entrada
+        if livro_atual is not None:
+            if chave == "genero" or chave == "estado":
+                entrada.set(livro_atual[chave])
+            else:
+                entrada.insert(0, str(livro_atual[chave]))
     def salvar():
         # Envia os dados preenchidos para o cadastro.
         dados = {chave: entrada.get() for chave, entrada in entradas.items()}
@@ -105,13 +124,13 @@ def abrir_cadastro(janela, ao_salvar):
             return
 
         messagebox.showinfo(
-            "Sucesso", "Livro cadastrado com sucesso!", parent=cadastro
+            "Sucesso", mensagem_sucesso, parent=cadastro
         )
 
         cadastro.destroy()
     botao_salvar = tk.Button(
         cadastro,
-        text="Salvar livro",
+        text=texto_botao,
         command=salvar,
         font=("Arial", 12),
         bg="#345447",
@@ -251,9 +270,32 @@ def abrir_busca(janela, livros, tabela):
 
     botao_cancelar.pack(fill="x", pady=25, padx=5)
         
+def selecionar_livro(janela, tabela, livros):
+    # Retorna o livro selecionado na tabela.
+    selecionado = tabela.selection()
 
+    if not selecionado:
+        messagebox.showwarning(
+            "Atenção",
+            "Selecione um livro na tabela!",
+            parent=janela
+        )
+        return None
 
+    valores = tabela.item(selecionado[0], "values")
+    codigo = int(valores[0])
 
+    encontrados = consultar_livros(livros, "codigo", codigo)
+    if encontrados:
+        return encontrados[0]
+
+    messagebox.showerror(
+        "Erro",
+        "Livro não encontrado!",
+        parent=janela
+    )
+
+    return None
 
 def main():
     # Cria a interface gráfica do sistema.
@@ -318,6 +360,10 @@ def main():
             botao_listar = botao
         elif opcao == "Buscar livro":
             botao_buscar = botao
+        elif opcao == "Editar livro":
+            botao_editar = botao
+        elif opcao == "Excluir livro":
+            botao_excluir = botao
     botao_sair = tk.Button(
         menu,
         text="Sair do sistema",
@@ -431,6 +477,74 @@ def main():
     botao_buscar.configure(
         state="normal",
         command=lambda: abrir_busca(janela, livros, tabela)
+    )
+
+    def editar_selecionado():
+        # Abre a edição do livro selecionado.
+        livro = selecionar_livro(janela, tabela, livros)
+
+        if livro is None:
+            return
+
+        def salvar_edicao(dados):
+            # Salva as alterações e atualiza a tabela.
+
+            editar_registro(
+                livros,
+                isbns_usados,
+                proximo_codigo,
+                livro["codigo"],
+                dados
+            )
+
+            atualizar_acervo()
+        abrir_cadastro(janela, salvar_edicao, livro)
+
+    def excluir_selecionado():
+        # Exclui o livro selecionado após a confirmação.
+        livro = selecionar_livro(janela, tabela, livros)
+
+        if livro is None:
+            return
+
+        confirmacao = messagebox.askyesno(
+            "Confirmar exclusão",
+            f"Deseja excluir o livro {livro['titulo']}?",
+            parent=janela
+        )
+
+        if not confirmacao:
+            return
+
+        try:
+            excluir_registro(
+                livros, isbns_usados,
+                proximo_codigo,
+                livro["codigo"]
+            )
+        except (ValueError, OSError) as erro:
+            messagebox.showerror(
+                "Erro",
+                str(erro),
+                parent=janela
+            )
+            return
+
+        atualizar_acervo()
+
+        messagebox.showinfo(
+            "Sucesso",
+            "Livro excluido com sucesso!",
+            parent=janela
+        )
+
+    botao_editar.configure(
+        state="normal",
+        command=editar_selecionado
+    )
+    botao_excluir.configure(
+        state="normal",
+        command=excluir_selecionado
     )
 
     janela.mainloop()
