@@ -219,6 +219,7 @@ def cadastrar_livros(livros, isbns_usados, proximo_codigo):
 
     return codigo_seguinte
 
+
 def listar_acervo(livros):
     """Exibe a lista de livros cadastrados."""
     if not livros:
@@ -243,7 +244,6 @@ def listar_acervo(livros):
             f"{livro['genero']:<10} {livro['estado']:<10} {preco:<10} "
             f"{livro['quantidade']:<15}"
         )
-        
 
 def consultar_livros(livros, tipo, consulta):
     # Retorna os livros encontrados por código ou título.
