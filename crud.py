@@ -238,7 +238,26 @@ def listar_acervo(livros):
             f"{livro['genero']:<10} {livro['estado']:<10} {preco:<10} "
             f"{livro['quantidade']:<15}"
         )
+        
 
+def consultar_livros(livros, tipo, consulta):
+    # Retorna os livros encontrados por código ou título.
+    encontrados = []
+
+    if tipo == "codigo":
+        codigo = int(consulta)
+        indice = buscar_indice(livros, codigo)
+
+        if indice != -1:
+            encontrados.append(livros[indice])
+
+    elif tipo == "titulo":
+        trecho = consulta.casefold()
+        encontrados = [
+            livro for livro in livros
+            if trecho in livro["titulo"].casefold()
+        ]
+    return encontrados
 
 def buscar_livro(livros):
     """Busca livros pelo código ou por um trecho do título."""
@@ -249,21 +268,14 @@ def buscar_livro(livros):
     print("1 - Buscar por código")
     print("2 - Buscar por título")
     opcao = input("Escolha: ").strip()
-    encontrados = []
 
     if opcao == "1":
         codigo = ler_numero("Código: ", "codigo")
-        indice = buscar_indice(livros, codigo)
 
-        if indice != -1:
-            encontrados.append(livros[indice])
-
+        encontrados = consultar_livros(livros, "codigo", codigo)
     elif opcao == "2":
-        trecho = ler_texto("Trecho do título: ").casefold()
-        encontrados = [
-            livro for livro in livros
-            if trecho in livro["titulo"].casefold()
-        ]
+        titulo = ler_texto("Trecho do título: ")
+        encontrados = consultar_livros(livros, "titulo", titulo)
     else:
         print("Opção inválida.")
         return
