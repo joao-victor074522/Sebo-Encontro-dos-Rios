@@ -347,6 +347,49 @@ def editar_livro(livros, isbns_usados, proximo_codigo):
     editar_registro(livros, isbns_usados, proximo_codigo, codigo, livro_editado)
     print("Livro atualizado com sucesso.")
 
+def calcular_total_venda(livro, quantidade):
+    # Valida a quantidade e calcula o total da venda.
+
+    if quantidade <= 0:
+        raise ValueError(
+            "A quantidade vendida deve ser maior que zero"
+        )
+
+    if quantidade > livro["quantidade"]:
+        raise ValueError(
+            f"Estoque insuficiente. Disponível: {livro[quantidade]}."
+        )
+
+    try:
+        total = calcular_venda(livro["preco"], quantidade, livro["estado"])
+    except OverflowError:
+        raise ValueError("Valor da venda inválido.")
+
+    if not isfinite(total):
+        raise ValueError("Valor da venda inválido.")
+
+    return total
+
+def registrar_venda_registro(livros, proximo_codigo, codigo, quantidade):
+    # Registra uma venda e salva o estoque.
+
+    indice = buscar_indice(livros, codigo)
+    if indice == -1:
+        raise ValueError("Livro não encontrado!")
+
+    livro = livros[indice]
+    total = calcular_total_venda(livros, quantidade)
+
+    livro_atualizado = livro.copy()
+    livro_atualizado["quantidade"] -= quantidade
+
+    acervo_atualizado = livros.copy()
+    acervo_atualizado[indice] = livro_atualizado
+
+    salvar_acervo(acervo_atualizado, proximo_codigo)
+    livros[indice] = livro_atualizado
+
+    return total
 
 def registrar_venda(livros, proximo_codigo):
     """Registra a venda, atualiza o estoque e mostra o total."""
@@ -357,34 +400,13 @@ def registrar_venda(livros, proximo_codigo):
         print("Livro não encontrado.")
         return
 
-    livro = livros[indice]
     quantidade = ler_numero("Quantidade vendida: ", "quantidade")
-
-    if quantidade == 0:
-        print("A quantidade vendida deve ser maior que zero.")
-        return
-
-    if quantidade > livro["quantidade"]:
-        print(f"Estoque insuficiente. Disponível: {livro['quantidade']}.")
-        return
-
     try:
-        total = calcular_venda(livro["preco"], quantidade, livro["estado"])
-    except OverflowError:
-        total = None
-
-    if total is None or not isfinite(total):
-        print("Não foi possível calcular um total válido para a venda.")
+        total = registrar_venda_registro(livros, proximo_codigo, codigo, quantidade)
+    except (ValueError, OSError) as erro:
+        print(str(erro))
         return
 
-    livro_atualizado = livro.copy()
-    livro_atualizado["quantidade"] -= quantidade
-
-    acervo_atualizado = livros.copy()
-    acervo_atualizado[indice] = livro_atualizado
-    salvar_acervo(acervo_atualizado, proximo_codigo)
-
-    livros[indice] = livro_atualizado
     valor_formatado = f"{total:.2f}".replace(".", ",")
     print(f"Venda registrada. Total: R$ {valor_formatado}.")
 
