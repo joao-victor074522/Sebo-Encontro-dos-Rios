@@ -1,7 +1,12 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 from arquivo import carregar_acervo
-from utils import formatar_titulo, calcular_valor_acervo
+from utils import (
+    formatar_titulo,
+    calcular_valor_acervo,
+    livros_estoque_baixo,
+    contar_generos
+)
 from dados import GENEROS, ESTADOS
 from crud import cadastrar_registro
 from crud import consultar_livros
@@ -456,6 +461,151 @@ def abrir_venda(janela, livro, ao_vender):
 
     botao_cancelar.pack(fill="x", padx=25, pady=5)
 
+def abrir_relatorios(janela, livros):
+    # Exibe os relatórios do acervo.
+
+    relatorios = tk.Toplevel(janela)
+    relatorios.title("Relatórios")
+    relatorios.geometry("700x650")
+    relatorios.minsize(600, 600)
+    relatorios.configure(bg="#F4F0E7")
+
+    relatorios.transient(janela)
+    relatorios.grab_set()
+
+    titulo = tk.Label(
+        relatorios,
+        text="Relatórios do acervo",
+        font=("Arial", 22, "bold"),
+        bg="#F4F0E7",
+        fg="#213D33"
+    )
+
+    titulo.pack(pady=15)
+
+    quadro_estoque = tk.LabelFrame(
+        relatorios,
+        text="Livros com estoque baixo",
+        font=("Arial", 12, "bold"),
+        bg="#F4F0E7",
+        fg="#213D33"
+    )
+
+    quadro_estoque.pack(fill="x", padx=20, pady=10)
+    estoque_baixo = livros_estoque_baixo(livros)
+
+    if not estoque_baixo:
+        tk.Label(
+            quadro_estoque,
+            text="Nenhum livro com estoque baixo.",
+            bg="#F4F0E7",
+            fg="#213D33",
+            font=("Arial", 11)
+        ).pack(pady=15)
+    else:
+        colunas = ("codigo", "titulo", "quantidade")
+
+        tabela_estoque = ttk.Treeview(
+            quadro_estoque,
+            columns=colunas,
+            show="headings",
+            height=5
+        )
+
+        tabela_estoque.heading("codigo", text="Código")
+        tabela_estoque.heading("titulo", text="Título")
+        tabela_estoque.heading("quantidade", text="Estoque")
+
+        tabela_estoque.column(
+            "codigo", width=70, anchor="center"
+        )
+
+        tabela_estoque.column("titulo", width=350)
+        tabela_estoque.column("quantidade", width=80, anchor="center")
+        tabela_estoque.pack(fill="x", padx=10, pady=10)
+
+        for livro in estoque_baixo:
+            tabela_estoque.insert("", "end", value=(
+                livro["codigo"],
+                formatar_titulo(livro["titulo"]),
+                livro["quantidade"]
+            ))
+
+        quadro_generos = tk.LabelFrame(
+            relatorios,
+            text="Quantidade de títulos por gênero",
+            font=("Arial", 12, "bold"),
+            bg="#F4F0E7",
+            fg="#213D33"
+        )
+        quadro_generos.pack(fill="x", padx=20, pady=10)
+
+        contagem = contar_generos(livros)
+
+        linha = 0
+        coluna = 0
+
+        for genero in contagem:
+            rotulo = tk.Label(
+                quadro_generos,
+                text=f"{genero}: {contagem[genero]}",
+                font=("Arial", 12),
+                bg="#F4F0E7",
+                fg="#213D33"
+            )
+
+            rotulo.grid(
+                row=linha,
+                column=coluna,
+                padx=20,
+                pady=5,
+                sticky="w"
+            )
+
+            coluna += 1
+
+            if coluna == 2:
+                coluna = 0
+                linha += 1
+
+        quadro_generos.columnconfigure(0, weight=1)
+        quadro_generos.columnconfigure(1, weight=1)
+
+
+        quadro_valor = tk.LabelFrame(
+            relatorios,
+            text="Valor total do acervo",
+            font=("Arial", 12, "bold"),
+            bg="#F4F0E7",
+            fg="#213D33"
+        )
+
+        quadro_valor.pack(fill="x", padx=20, pady=10)
+
+        total = calcular_valor_acervo(livros)
+        valor_total = tk.Label(
+            quadro_valor,
+            text=f"R$ {total:.2f}",
+            font=("Arial", 24, "bold"),
+            bg="#F4F0E7",
+            fg="#213D33"
+        )
+
+        valor_total.pack(pady=15)
+
+        botao_fechar = tk.Button(
+            relatorios,
+            text="Fechar relatórios",
+            command=relatorios.destroy,
+            font=("Arial", 12),
+            bg="#345447",
+            fg="white",
+            relief="flat",
+            cursor="hand2"
+        )
+
+        botao_fechar.pack(fill="x", padx=20, pady=15)
+
 def main():
     # Cria a interface gráfica do sistema.
     livros, proximo_codigo = carregar_acervo()
@@ -525,6 +675,8 @@ def main():
             botao_venda = botao
         elif opcao == "Excluir livro":
             botao_excluir = botao
+        elif opcao == "Relatórios":
+            botao_relatorios = botao
     botao_sair = tk.Button(
         menu,
         text="Sair do sistema",
@@ -743,6 +895,11 @@ def main():
     botao_venda.configure(
         state="normal",
         command=vender_selecionado
+    )
+
+    botao_relatorios.configure(
+        state="normal",
+        command=lambda: abrir_relatorios(janela, livros)
     )
 
     janela.mainloop()
