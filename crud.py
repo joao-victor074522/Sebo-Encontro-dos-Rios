@@ -378,7 +378,7 @@ def registrar_venda_registro(livros, proximo_codigo, codigo, quantidade):
         raise ValueError("Livro não encontrado!")
 
     livro = livros[indice]
-    total = calcular_total_venda(livros, quantidade)
+    total = calcular_total_venda(livro, quantidade)
 
     livro_atualizado = livro.copy()
     livro_atualizado["quantidade"] -= quantidade
