@@ -134,16 +134,38 @@ def buscar_indice(livros, codigo):
             return indice
     return -1
 
+def cadastrar_registro(livros, isbns_usados, proximo_codigo, dados):
+    # Valida, cadastra e salva um livro no acervo.
 
-def cadastrar_livros(livros, isbns_usados, proximo_codigo):
-    """Cadastra um livro e retorna o próximo código."""
-    titulo = ler_texto("Título: ")
-    autor = ler_texto("Autor: ")
-    isbn = ler_isbn(isbns_usados)
-    genero = ler_genero()
-    estado = ler_estado()
-    preco = ler_numero("Preço: R$", "preco")
-    quantidade = ler_numero("Quantidade: ", "quantidade")
+    titulo = dados["titulo"].strip()
+    autor = dados["autor"].strip()
+    isbn = dados["isbn"].strip()
+    genero = dados["genero"]
+    estado = dados["estado"]
+
+    if titulo == "" or autor == "":
+        raise ValueError("Título e autor são obrigatórios!")
+
+    if len(isbn) != 13 or not isbn.isdigit():
+        raise ValueError("ISBN deve ter 13 dígitos!")
+
+    if isbn in isbns_usados:
+        raise ValueError("ISBN já cadastrado!")
+
+    if genero not in GENEROS:
+        raise ValueError("Gênero inválido!")
+
+    if estado not in ESTADOS:
+        raise ValueError("Estado de conservação inválido!")
+
+    preco = float(str(dados["preco"]).replace(",", "."))
+    quantidade = int(str(dados["quantidade"]))
+
+    if not isfinite(preco) or preco <= 0:
+        raise ValueError("Preço deve ser maior que zero!")
+
+    if quantidade < 0:
+        raise ValueError("Quantidade não pode ser negativa!")
 
     livro = {
         "codigo": proximo_codigo,
@@ -161,9 +183,36 @@ def cadastrar_livros(livros, isbns_usados, proximo_codigo):
 
     livros.append(livro)
     isbns_usados.add(isbn)
-    print(f"Livro cadastrado com o código {proximo_codigo}.")
+
     return codigo_seguinte
 
+def cadastrar_livros(livros, isbns_usados, proximo_codigo):
+    """Cadastra um livro e retorna o próximo código."""
+    titulo = ler_texto("Título: ")
+    autor = ler_texto("Autor: ")
+    isbn = ler_isbn(isbns_usados)
+    genero = ler_genero()
+    estado = ler_estado()
+    preco = ler_numero("Preço: R$", "preco")
+    quantidade = ler_numero("Quantidade: ", "quantidade")
+
+    dados = {
+        "titulo": titulo,
+        "autor": autor,
+        "isbn": isbn,
+        "genero": genero,
+        "estado": estado,
+        "preco": preco,
+        "quantidade": quantidade,
+    }
+
+    codigo_seguinte = cadastrar_registro(
+        livros, isbns_usados, proximo_codigo, dados
+    )
+
+    print(f"Livro cadastrado com o código {proximo_codigo}.")
+
+    return codigo_seguinte
 
 def listar_acervo(livros):
     """Exibe a lista de livros cadastrados."""
