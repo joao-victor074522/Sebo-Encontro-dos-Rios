@@ -13,20 +13,80 @@ from crud import consultar_livros
 from crud import editar_registro, excluir_registro
 from crud import registrar_venda_registro, calcular_total_venda
 
+def configurar_estilo(janela):
+    # Configura a aparência dos componentes gráficos.
+
+    estilo= ttk.Style(janela)
+    estilo.theme_use("clam")
+
+    estilo.configure(
+        "Treeview",
+        background="#FFFFFF",
+        foreground="#213D33",
+        fieldbackground="#FFFFFF",
+        rowheight=32,
+        font=("Arial", 11)
+    )
+
+    estilo.configure(
+        "Treeview.Heading",
+        background="#345447",
+        foreground="white",
+        font=("Arial", 11, "bold"),
+        relief="flat"
+    )
+
+    estilo.map(
+        "Treeview.Heading",
+        background=[("active", "#486C59")],
+        foreground=[("selected", "white")]
+    )
+
+    estilo.map(
+        "Treeview.Heading",
+        background=[("active", "#486C59")]
+    )
+
+def formatar_moeda(valor):
+    # Formata um valor para o padrão monetário brasileiro.
+
+    texto = format(valor, ",.2f")
+    texto = texto.replace(",", "@")
+    texto = texto.replace(".", ",")
+    texto = texto.replace("@", ".")
+
+    return "R$ " + texto
+
 def preencher_tabela(tabela, livros):
     # Exibe os livros cadastrados na tabela.
     for item in tabela.get_children():
         tabela.delete(item)
 
-    for livro in livros:
+    tabela.tag_configure("par", background="#FFFFFF")
+    tabela.tag_configure("impar", background="#EDF2EC")
+    tabela.tag_configure("estoque_baixo", background="#FFF0CE")
+    tabela.tag_configure("sem_estoque", background="#F8DEDA")
+
+    for indice in range(len(livros)):
+        livro = livros[indice]
+
+        if livro["quantidade"] == 0:
+            cor = "sem_estoque"
+        elif livro["quantidade"] <= 2:
+            cor = "estoque_baixo"
+        elif indice % 2 == 0:
+            cor = "par"
+        else:
+            cor = "impar"
+
         tabela.insert("", "end", values=(
             livro["codigo"],
             formatar_titulo(livro["titulo"]),
             livro["autor"],
             livro["genero"],
-            "R$ " + format(livro["preco"], ".2f"),
+            formatar_moeda(livro["preco"]),
             livro["quantidade"]
-        ))
+        ), tags=(cor,))
 
 def abrir_cadastro(janela, ao_salvar, livro_atual=None):
     # Abre uma janela para cadastrar um novo livro.
@@ -335,7 +395,7 @@ def abrir_venda(janela, livro, ao_vender):
     nome_livro.pack(pady=5)
 
     informacoes = (
-        f"Preço unitário: R$ {livro['preco']:.2f}",
+        f"Preço unitário: {formatar_moeda(livro['preco'])}",
         f"Estado: {livro['estado']}",
         f"Estoque disponível: {livro['quantidade']}"
     )
@@ -383,7 +443,7 @@ def abrir_venda(janela, livro, ao_vender):
 
     valor_total = tk.Label(
         venda,
-        text="Valor total: R$ 0.00",
+        text="Valor total: R$ 0,00",
         font=("Arial", 18, "bold"),
         bg="#F4F0E7",
         fg="#213D33"
@@ -398,7 +458,7 @@ def abrir_venda(janela, livro, ao_vender):
             quantidade = int(quantidade_var.get())
             total = calcular_total_venda(livro, quantidade)
             valor_total.configure(
-                text=f"Valor total: R$ {total:.2f}"
+                text=f"Valor total: {formatar_moeda(total)}"
             )
         except ValueError:
             valor_total.configure(
@@ -430,7 +490,7 @@ def abrir_venda(janela, livro, ao_vender):
 
         messagebox.showinfo(
             "Sucesso",
-            f"Venda registrada!\nTotal: R$ {total:.2f}",
+            f"Venda registrada!\nTotal: {formatar_moeda(total)}",
             parent=venda
         )
 
@@ -585,7 +645,7 @@ def abrir_relatorios(janela, livros):
         total = calcular_valor_acervo(livros)
         valor_total = tk.Label(
             quadro_valor,
-            text=f"R$ {total:.2f}",
+            text=formatar_moeda(total),
             font=("Arial", 24, "bold"),
             bg="#F4F0E7",
             fg="#213D33"
@@ -606,6 +666,41 @@ def abrir_relatorios(janela, livros):
 
         botao_fechar.pack(fill="x", padx=20, pady=15)
 
+def criar_indicador(quadro, titulo, valor):
+    # Cria um indicador visual para o acervo.
+
+    cartao = tk.Frame(
+        quadro,
+        bg="#FFFDF8",
+        highlightbackground="#D9D4C7",
+        highlightthickness=1
+    )
+
+    cartao.pack(
+        side="left", fill="both",
+        expand=True, padx=5
+    )
+
+    tk.Label(
+        cartao,
+        text=titulo,
+        font=("Arial", 11),
+        bg="#FFFDF8",
+        fg="#68736B"
+    ).pack(pady=(12, 5))
+
+    rotulo_valor = tk.Label(
+        cartao,
+        text=valor,
+        font=("Arial", 22, "bold"),
+        bg="#FFFDF8",
+        fg="#213D33"
+    )
+
+    rotulo_valor.pack(pady=(0, 12))
+
+    return rotulo_valor
+
 def main():
     # Cria a interface gráfica do sistema.
     livros, proximo_codigo = carregar_acervo()
@@ -616,6 +711,7 @@ def main():
     janela.geometry("1200x650")
     janela.minsize(1000, 500)
     janela.configure(bg="#F4F0E7")
+    configurar_estilo(janela)
 
     # Coluna lateral:
 
@@ -701,26 +797,36 @@ def main():
 
     titulo_acervo.pack(pady=20)
 
-    informacoes = tk.Label(
+    quadro_indicadores = tk.Frame(
         conteudo,
-        text=f"Títulos cadastrados: {len(livros)}",
-        font=("Arial", 14),
-        bg="#F4F0E7",
-        fg="#213D33"
+        bg="#F4F0E7"
     )
 
-    informacoes.pack(pady=5)
-
-    valor = calcular_valor_acervo(livros)
-    valor_acervo = tk.Label(
-        conteudo,
-        text=f"Valor do acervo: R$ {valor:.2f}",
-        font=("Arial", 14),
-        bg="#F4F0E7",
-        fg="#213D33"
+    quadro_indicadores.pack(
+        fill="x", padx=15, pady=10
     )
 
-    valor_acervo.pack(pady=5)
+    informacoes = criar_indicador(
+        quadro_indicadores,
+        "Títulos cadastrados",
+        str(len(livros))
+    )
+
+    quantidade_total = sum(
+        livro["quantidade"] for livro in livros
+    )
+
+    exemplares = criar_indicador(
+        quadro_indicadores,
+        "Exemplares em estoque",
+        str(quantidade_total)
+    )
+
+    valor_acervo = criar_indicador(
+        quadro_indicadores,
+        "Valor total do acervo",
+        formatar_moeda(calcular_valor_acervo(livros))
+    )
 
     # Tabela de livros:
     colunas = (
@@ -732,8 +838,17 @@ def main():
         "quantidade"
     )
 
-    tabela = ttk.Treeview(
+    quadro_tabela = tk.Frame(
         conteudo,
+        bg="#F4F0E7"
+    )
+
+    quadro_tabela.pack(
+        fill="both", expand=True, padx=20, pady=20
+    )
+
+    tabela = ttk.Treeview(
+        quadro_tabela,
         columns=colunas,
         show="headings",
         height=15
@@ -753,19 +868,71 @@ def main():
     tabela.column("preco", width=90, anchor="center")
     tabela.column("quantidade", width=70, anchor="center")
 
-    tabela.pack(fill="both", expand=True, padx=20, pady=20)
+    barra_rolagem = ttk.Scrollbar(
+        quadro_tabela,
+        orient="vertical",
+        command=tabela.yview
+    )
+
+    tabela.configure(
+        yscrollcommand=barra_rolagem.set
+    )
+
+    barra_rolagem.pack(side="right", fill="y")
+
+    tabela.pack(
+        side="left", fill="both", expand=True
+    )
+
     preencher_tabela(tabela, livros)
+
+    legenda = tk.Frame(
+        conteudo,
+        bg="#F4F0E7"
+    )
+
+    legenda.pack(
+        fill="x", padx=20, pady=(0, 15)
+    )
+
+    cores = (
+        ("Estoque normal", "#EDF2EC"),
+        ("Estoque baixo", "#FFF0CE"),
+        ("Sem estoque", "#F8DEDA")
+    )
+
+    for texto, cor in cores:
+
+        tk.Label(
+            legenda,
+            text=texto,
+            font=("Arial", 10),
+            bg=cor,
+            fg="#213D33",
+            padx=10,
+            pady=5
+        ).pack(side="left", padx=5)
 
     def atualizar_acervo():
         # atualiza a tabela e as informações do acervo.
         preencher_tabela(tabela, livros)
+
         informacoes.configure(
-            text=f"Títulos cadastrados: {len(livros)}"
+            text=str(len(livros))
         )
+
+        quantidade_total = sum(
+            livro["quantidade"] for livro in livros
+        )
+
+        exemplares.configure(
+            text=str(quantidade_total)
+        )
+
         valor = calcular_valor_acervo(livros)
 
         valor_acervo.configure(
-            text=f"Valor do acervo: R$ {valor:.2f}"
+            text=formatar_moeda(valor)
         )
 
     def salvar_cadastro(dados):
