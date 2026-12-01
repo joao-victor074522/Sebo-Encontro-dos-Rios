@@ -4,6 +4,7 @@ from arquivo import carregar_acervo
 from utils import formatar_titulo, calcular_valor_acervo
 from dados import GENEROS, ESTADOS
 from crud import cadastrar_registro
+from crud import consultar_livros
 
 def preencher_tabela(tabela, livros):
     # Exibe os livros cadastrados na tabela.
@@ -131,6 +132,126 @@ def abrir_cadastro(janela, ao_salvar):
     )
     botao_cancelar.pack(fill="x", pady=25, padx=5)
 
+def abrir_busca(janela, livros, tabela):
+    # Abre uma janela para buscar livros no acervo.
+    busca = tk.Toplevel(janela)
+    busca.title("Buscar livro")
+    busca.geometry("400x320")
+    busca.resizable(False, False)
+    busca.configure(bg="#F4F0E7")
+
+    busca.transient(janela)
+    busca.grab_set()
+
+    titulo = tk.Label(
+        busca,
+        text="Buscar no acervo",
+        font=("Arial", 22, "bold"),
+        bg="#F4F0E7",
+        fg="#213D33"
+    )
+    titulo.pack(pady=15)
+
+    rotulo = tk.Label(
+        busca,
+        text="Tipo de busca",
+        font=("Arial", 12),
+        bg="#F4F0E7",
+        fg="#213D33"
+    )
+    rotulo.pack()
+
+    tipo = tk.StringVar(value="titulo")
+
+    opcoes = tk.Frame(busca, bg="#F4F0E7")
+    opcoes.pack(pady=5)
+
+    tk.Radiobutton(
+        opcoes,
+        text="Código",
+        variable=tipo,
+        value="codigo",
+        bg="#F4F0E7",
+    ).pack(side="left", padx=10)
+    tk.Radiobutton(
+        opcoes,
+        text="Título",
+        variable=tipo,
+        value="titulo",
+        bg="#F4F0E7",
+    ).pack(side="left", padx=10)
+
+    rotulo_consulta = tk.Label(
+        busca,
+        text="Digite o valor da busca",
+        font=("Arial", 12),
+        bg="#F4F0E7",
+        fg="#213D33"
+    )
+    rotulo_consulta.pack(pady=5)
+
+    entrada = tk.Entry(
+        busca,
+        font=("Arial", 12)
+    )
+
+    entrada.pack(fill="x", padx=25, ipady=3)
+    entrada.focus_set()
+
+    def buscar():
+        # Busca e apresenta os resultados.
+
+        consulta = entrada.get().strip()
+
+        if consulta == "":
+            messagebox.showerror(
+                "Erro", "Informe um código ou título.", parent=busca
+            )
+            return
+        try:
+            if tipo.get() == "codigo":
+                if int(consulta) <= 0:
+                    raise ValueError
+            encontrados = consultar_livros(livros, tipo.get(), consulta)
+        except ValueError:
+            messagebox.showerror(
+                "Erro", "Informe um código válido.", parent=busca
+            )
+            return
+        preencher_tabela(tabela, encontrados)
+
+        if not encontrados:
+            messagebox.showinfo(
+                "Busca", "Nenhum livro encontrado.", parent=busca
+            )
+
+        busca.destroy()
+
+    botao_buscar = tk.Button(
+        busca,
+        text="Buscar",
+        command=buscar,
+        font=("Arial", 12),
+        bg="#345447",
+        fg="white",
+        cursor="hand2",
+        relief="flat"
+    )
+
+    botao_buscar.pack(fill="x", padx=25, pady=(20, 5))
+    botao_cancelar = tk.Button(
+        busca,
+        text="Cancelar",
+        command=busca.destroy,
+        font=("Arial", 12),
+        bg="#DEDAD0",
+        relief="flat",
+        cursor="hand2"
+    )
+
+    botao_cancelar.pack(fill="x", pady=25, padx=5)
+        
+
 
 
 
@@ -193,6 +314,10 @@ def main():
         botao.pack(fill="x", pady=15, padx=5)
         if opcao == "Cadastrar livro":
             botao_cadastrar = botao
+        elif opcao == "Listar acervo":
+            botao_listar = botao
+        elif opcao == "Buscar livro":
+            botao_buscar = botao
     botao_sair = tk.Button(
         menu,
         text="Sair do sistema",
@@ -296,6 +421,16 @@ def main():
     botao_cadastrar.configure(
         state="normal",
         command=lambda: abrir_cadastro(janela, salvar_cadastro)
+    )
+
+    botao_listar.configure(
+        state="normal",
+        command=atualizar_acervo
+    )
+
+    botao_buscar.configure(
+        state="normal",
+        command=lambda: abrir_busca(janela, livros, tabela)
     )
 
     janela.mainloop()
