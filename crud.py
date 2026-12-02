@@ -135,7 +135,7 @@ def buscar_indice(livros, codigo):
     return -1
 
 def validar_dados(dados, isbns_usados):
-    # Valida os dados do livro antes de cadastrá-lo.
+    """Valida os dados do livro antes de cadastrá-lo."""
     titulo = dados["titulo"].strip()
     autor = dados["autor"].strip()
     isbn = dados["isbn"].strip()
@@ -177,7 +177,7 @@ def validar_dados(dados, isbns_usados):
     }
 
 def cadastrar_registro(livros, isbns_usados, proximo_codigo, dados):
-    # Valida, cadastra e salva um livro no acervo.
+    """Valida, cadastra e salva um livro no acervo."""
 
     livro = validar_dados(dados, isbns_usados)
     livro["codigo"] = proximo_codigo
@@ -246,7 +246,7 @@ def listar_acervo(livros):
         )
 
 def consultar_livros(livros, tipo, consulta):
-    # Retorna os livros encontrados por código ou título.
+    """ Retorna os livros encontrados por código ou título."""
     encontrados = []
 
     if tipo == "codigo":
@@ -348,7 +348,7 @@ def editar_livro(livros, isbns_usados, proximo_codigo):
     print("Livro atualizado com sucesso.")
 
 def calcular_total_venda(livro, quantidade):
-    # Valida a quantidade e calcula o total da venda.
+    """ Valida a quantidade e calcula o total da venda."""
 
     if quantidade <= 0:
         raise ValueError(
@@ -371,7 +371,7 @@ def calcular_total_venda(livro, quantidade):
     return total
 
 def registrar_venda_registro(livros, proximo_codigo, codigo, quantidade):
-    # Registra uma venda e salva o estoque.
+    """ Registra uma venda e salva o estoque."""
 
     indice = buscar_indice(livros, codigo)
     if indice == -1:
@@ -411,7 +411,7 @@ def registrar_venda(livros, proximo_codigo):
     print(f"Venda registrada. Total: R$ {valor_formatado}.")
 
 def excluir_registro(livros, isbns_usados, proximo_codigo, codigo):
-    # Remove um livro e salva o acervo atualizado.
+    """Remove um livro e salva o acervo atualizado."""
 
     indice = buscar_indice(livros, codigo)
     if indice == -1:
@@ -449,7 +449,7 @@ def excluir_livro(livros, isbns_usados, proximo_codigo):
         print("Exclusão cancelada.")
         return
 
-    excluir_livro(livros, isbns_usados, proximo_codigo, codigo)
+    excluir_registro(livros, isbns_usados, proximo_codigo, codigo)
     print("Livro excluido.")
 
 def exibir_relatorios(livros):
