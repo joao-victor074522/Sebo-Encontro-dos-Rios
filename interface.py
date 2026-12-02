@@ -93,16 +93,16 @@ def abrir_cadastro(janela, ao_salvar, livro_atual=None):
 
     cadastro = tk.Toplevel(janela)
     if livro_atual is None:
-            texto_titulo = "Cadastrar livro"
-            texto_cabecalho = "Novo livro"
-            texto_botao = "Salvar livro"
-            mensagem_sucesso = "Livro cadastrado com sucesso!"
+        texto_titulo = "Cadastrar livro"
+        texto_cabecalho = "Novo livro"
+        texto_botao = "Salvar livro"
+        mensagem_sucesso = "Livro cadastrado com sucesso!"
     
     else:
-            texto_titulo = "Editar livro"
-            texto_cabecalho = "Editar livro"
-            texto_botao = "Salvar alterações"
-            mensagem_sucesso = "Livro atualizado com sucesso!"
+        texto_titulo = "Editar livro"
+        texto_cabecalho = "Editar livro"
+        texto_botao = "Salvar alterações"
+        mensagem_sucesso = "Livro atualizado com sucesso!"
     
     cadastro.title(texto_titulo)
     cadastro.geometry("450x620")
