@@ -14,9 +14,9 @@ from crud import editar_registro, excluir_registro
 from crud import registrar_venda_registro, calcular_total_venda
 
 def configurar_estilo(janela):
-    # Configura a aparência dos componentes gráficos.
+    """ Configura a aparência dos componentes gráficos. """
 
-    estilo= ttk.Style(janela)
+    estilo = ttk.Style(janela)
     estilo.theme_use("clam")
 
     estilo.configure(
@@ -37,8 +37,8 @@ def configurar_estilo(janela):
     )
 
     estilo.map(
-        "Treeview.Heading",
-        background=[("active", "#486C59")],
+        "Treeview",
+        background=[("selected", "#486C59")],
         foreground=[("selected", "white")]
     )
 
@@ -48,7 +48,7 @@ def configurar_estilo(janela):
     )
 
 def formatar_moeda(valor):
-    # Formata um valor para o padrão monetário brasileiro.
+    """ Formata um valor para o padrão monetário brasileiro. """
 
     texto = format(valor, ",.2f")
     texto = texto.replace(",", "@")
@@ -58,7 +58,7 @@ def formatar_moeda(valor):
     return "R$ " + texto
 
 def preencher_tabela(tabela, livros):
-    # Exibe os livros cadastrados na tabela.
+    """ Exibe os livros cadastrados na tabela. """
     for item in tabela.get_children():
         tabela.delete(item)
 
@@ -89,7 +89,7 @@ def preencher_tabela(tabela, livros):
         ), tags=(cor,))
 
 def abrir_cadastro(janela, ao_salvar, livro_atual=None):
-    # Abre uma janela para cadastrar um novo livro.
+    """Abre uma janela para cadastrar um novo livro."""
 
     cadastro = tk.Toplevel(janela)
     if livro_atual is None:
@@ -105,7 +105,6 @@ def abrir_cadastro(janela, ao_salvar, livro_atual=None):
             mensagem_sucesso = "Livro atualizado com sucesso!"
     
     cadastro.title(texto_titulo)
-    cadastro.title("Cadastrar livro")
     cadastro.geometry("450x620")
     cadastro.resizable(False, False)
     cadastro.configure(bg="#F4F0E7")
@@ -174,7 +173,7 @@ def abrir_cadastro(janela, ao_salvar, livro_atual=None):
             else:
                 entrada.insert(0, str(livro_atual[chave]))
     def salvar():
-        # Envia os dados preenchidos para o cadastro.
+        """ Envia os dados preenchidos para o cadastro."""
         dados = {chave: entrada.get() for chave, entrada in entradas.items()}
         try:
             ao_salvar(dados)
@@ -215,10 +214,10 @@ def abrir_cadastro(janela, ao_salvar, livro_atual=None):
         relief="flat",
         cursor="hand2"
     )
-    botao_cancelar.pack(fill="x", pady=25, padx=5)
+    botao_cancelar.pack(fill="x", padx=25, pady=5)
 
 def abrir_busca(janela, livros, tabela):
-    # Abre uma janela para buscar livros no acervo.
+    """Abre uma janela para buscar livros no acervo."""
     busca = tk.Toplevel(janela)
     busca.title("Buscar livro")
     busca.geometry("400x320")
@@ -284,7 +283,7 @@ def abrir_busca(janela, livros, tabela):
     entrada.focus_set()
 
     def buscar():
-        # Busca e apresenta os resultados.
+        """Busca e apresenta os resultados."""
 
         consulta = entrada.get().strip()
 
@@ -334,10 +333,10 @@ def abrir_busca(janela, livros, tabela):
         cursor="hand2"
     )
 
-    botao_cancelar.pack(fill="x", pady=25, padx=5)
+    botao_cancelar.pack(fill="x", padx=25, pady=5)
         
 def selecionar_livro(janela, tabela, livros):
-    # Retorna o livro selecionado na tabela.
+    """"Retorna o livro selecionado na tabela."""
     selecionado = tabela.selection()
 
     if not selecionado:
@@ -364,7 +363,7 @@ def selecionar_livro(janela, tabela, livros):
     return None
 
 def abrir_venda(janela, livro, ao_vender):
-    # Abre a janela de registro de venda.
+    """Abre a janela de registro de venda."""
 
     venda = tk.Toplevel(janela)
     venda.title("Registrar venda")
@@ -452,7 +451,7 @@ def abrir_venda(janela, livro, ao_vender):
     valor_total.pack(pady=10)
 
     def atualizar_total(*args):
-        # Atualiza o valor conforme a quantidade digitada.
+        """Atualiza o valor conforme a quantidade digitada."""
 
         try:
             quantidade = int(quantidade_var.get())
@@ -468,7 +467,7 @@ def abrir_venda(janela, livro, ao_vender):
     atualizar_total()
 
     def confirmar():
-        # Confirma a venda do livro.
+        """Confirma a venda do livro."""
 
         try:
             quantidade = int(quantidade_var.get())
@@ -522,12 +521,12 @@ def abrir_venda(janela, livro, ao_vender):
     botao_cancelar.pack(fill="x", padx=25, pady=5)
 
 def abrir_relatorios(janela, livros):
-    # Exibe os relatórios do acervo.
+    """Exibe os relatórios do acervo."""
 
     relatorios = tk.Toplevel(janela)
     relatorios.title("Relatórios")
-    relatorios.geometry("700x650")
-    relatorios.minsize(600, 600)
+    relatorios.geometry("700x760")
+    relatorios.minsize(600, 740)
     relatorios.configure(bg="#F4F0E7")
 
     relatorios.transient(janela)
@@ -591,83 +590,83 @@ def abrir_relatorios(janela, livros):
                 livro["quantidade"]
             ))
 
-        quadro_generos = tk.LabelFrame(
-            relatorios,
-            text="Quantidade de títulos por gênero",
-            font=("Arial", 12, "bold"),
-            bg="#F4F0E7",
-            fg="#213D33"
-        )
-        quadro_generos.pack(fill="x", padx=20, pady=10)
+    quadro_generos = tk.LabelFrame(
+        relatorios,
+        text="Quantidade de títulos por gênero",
+        font=("Arial", 12, "bold"),
+        bg="#F4F0E7",
+        fg="#213D33"
+    )
+    quadro_generos.pack(fill="x", padx=20, pady=10)
 
-        contagem = contar_generos(livros)
+    contagem = contar_generos(livros)
 
-        linha = 0
-        coluna = 0
+    linha = 0
+    coluna = 0
 
-        for genero in contagem:
-            rotulo = tk.Label(
-                quadro_generos,
-                text=f"{genero}: {contagem[genero]}",
-                font=("Arial", 12),
-                bg="#F4F0E7",
-                fg="#213D33"
-            )
-
-            rotulo.grid(
-                row=linha,
-                column=coluna,
-                padx=20,
-                pady=5,
-                sticky="w"
-            )
-
-            coluna += 1
-
-            if coluna == 2:
-                coluna = 0
-                linha += 1
-
-        quadro_generos.columnconfigure(0, weight=1)
-        quadro_generos.columnconfigure(1, weight=1)
-
-
-        quadro_valor = tk.LabelFrame(
-            relatorios,
-            text="Valor total do acervo",
-            font=("Arial", 12, "bold"),
-            bg="#F4F0E7",
-            fg="#213D33"
-        )
-
-        quadro_valor.pack(fill="x", padx=20, pady=10)
-
-        total = calcular_valor_acervo(livros)
-        valor_total = tk.Label(
-            quadro_valor,
-            text=formatar_moeda(total),
-            font=("Arial", 24, "bold"),
-            bg="#F4F0E7",
-            fg="#213D33"
-        )
-
-        valor_total.pack(pady=15)
-
-        botao_fechar = tk.Button(
-            relatorios,
-            text="Fechar relatórios",
-            command=relatorios.destroy,
+    for genero in contagem:
+        rotulo = tk.Label(
+            quadro_generos,
+            text=f"{genero}: {contagem[genero]}",
             font=("Arial", 12),
-            bg="#345447",
-            fg="white",
-            relief="flat",
-            cursor="hand2"
+            bg="#F4F0E7",
+            fg="#213D33"
         )
 
-        botao_fechar.pack(fill="x", padx=20, pady=15)
+        rotulo.grid(
+            row=linha,
+            column=coluna,
+            padx=20,
+            pady=5,
+            sticky="w"
+        )
+
+        coluna += 1
+
+        if coluna == 2:
+            coluna = 0
+            linha += 1
+
+    quadro_generos.columnconfigure(0, weight=1)
+    quadro_generos.columnconfigure(1, weight=1)
+
+
+    quadro_valor = tk.LabelFrame(
+        relatorios,
+        text="Valor total do acervo",
+        font=("Arial", 12, "bold"),
+        bg="#F4F0E7",
+        fg="#213D33"
+    )
+
+    quadro_valor.pack(fill="x", padx=20, pady=10)
+
+    total = calcular_valor_acervo(livros)
+    valor_total = tk.Label(
+        quadro_valor,
+        text=formatar_moeda(total),
+        font=("Arial", 24, "bold"),
+        bg="#F4F0E7",
+        fg="#213D33"
+    )
+
+    valor_total.pack(pady=15)
+
+    botao_fechar = tk.Button(
+        relatorios,
+        text="Fechar relatórios",
+        command=relatorios.destroy,
+        font=("Arial", 12),
+        bg="#345447",
+        fg="white",
+        relief="flat",
+        cursor="hand2"
+    )
+
+    botao_fechar.pack(fill="x", padx=20, pady=15)
 
 def criar_indicador(quadro, titulo, valor):
-    # Cria um indicador visual para o acervo.
+    """Cria um indicador visual para o acervo."""
 
     cartao = tk.Frame(
         quadro,
@@ -702,7 +701,7 @@ def criar_indicador(quadro, titulo, valor):
     return rotulo_valor
 
 def main():
-    # Cria a interface gráfica do sistema.
+    """Cria a interface gráfica do sistema."""
     livros, proximo_codigo = carregar_acervo()
     isbns_usados = {livro["isbn"] for livro in livros}
 
@@ -713,7 +712,7 @@ def main():
     janela.configure(bg="#F4F0E7")
     configurar_estilo(janela)
 
-    # Coluna lateral:
+    """Coluna lateral:"""
 
     menu = tk.Frame(janela, bg="#213D33", width=220)
     menu.pack(side="left", fill="y")
@@ -727,13 +726,13 @@ def main():
         fg="white"
     )
 
-    titulo.pack(pady=30)
+    titulo.pack(pady=15)
 
-    # Área principal:
+    """Área principal:"""
     conteudo = tk.Frame(janela, bg="#F4F0E7")
     conteudo.pack(fill="both", expand=True)
 
-    # Botões do menu lateral:
+    """Botões do menu lateral:"""
     opcoes = (
         "Cadastrar livro",
         "Listar acervo",
@@ -758,7 +757,7 @@ def main():
             state="disabled"
         )
 
-        botao.pack(fill="x", pady=15, padx=5)
+        botao.pack(fill="x", pady=5, padx=5)
         if opcao == "Cadastrar livro":
             botao_cadastrar = botao
         elif opcao == "Listar acervo":
@@ -786,7 +785,7 @@ def main():
 
     botao_sair.pack(side="bottom", fill="x", pady=15, padx=20)
 
-    # Área de listagem:
+    """Área de listagem:"""
     titulo_acervo = tk.Label(
         conteudo,
         text="Acervo de livros",
@@ -828,7 +827,7 @@ def main():
         formatar_moeda(calcular_valor_acervo(livros))
     )
 
-    # Tabela de livros:
+    """Tabela de livros:"""
     colunas = (
         "codigo",
         "titulo",
@@ -837,6 +836,36 @@ def main():
         "preco",
         "quantidade"
     )
+
+    legenda = tk.Frame(
+        conteudo,
+        bg="#F4F0E7"
+    )
+
+    legenda.pack(
+        side="bottom",
+        fill="x",
+        padx=20,
+        pady=(0,15)
+    )
+
+    cores = (
+        ("Estoque normal", "#EDF2EC"),
+        ("Estoque baixo", "#FFF0CE"),
+        ("Sem estoque", "#F8DEDA")
+    )
+
+    for texto, cor in cores:
+
+        tk.Label(
+            legenda,
+            text=texto,
+            font=("Arial", 10),
+            bg=cor,
+            fg="#213D33",
+            padx=10,
+            pady=5
+        ).pack(side="left", padx=5)
 
     quadro_tabela = tk.Frame(
         conteudo,
@@ -886,35 +915,10 @@ def main():
 
     preencher_tabela(tabela, livros)
 
-    legenda = tk.Frame(
-        conteudo,
-        bg="#F4F0E7"
-    )
-
-    legenda.pack(
-        fill="x", padx=20, pady=(0, 15)
-    )
-
-    cores = (
-        ("Estoque normal", "#EDF2EC"),
-        ("Estoque baixo", "#FFF0CE"),
-        ("Sem estoque", "#F8DEDA")
-    )
-
-    for texto, cor in cores:
-
-        tk.Label(
-            legenda,
-            text=texto,
-            font=("Arial", 10),
-            bg=cor,
-            fg="#213D33",
-            padx=10,
-            pady=5
-        ).pack(side="left", padx=5)
+    
 
     def atualizar_acervo():
-        # atualiza a tabela e as informações do acervo.
+        """ atualiza a tabela e as informações do acervo."""
         preencher_tabela(tabela, livros)
 
         informacoes.configure(
@@ -936,7 +940,7 @@ def main():
         )
 
     def salvar_cadastro(dados):
-        # Cadastra o livro e atualiza a tabela.
+        """Cadastra o livro e atualiza a tabela."""
         nonlocal proximo_codigo
 
         proximo_codigo = cadastrar_registro(
@@ -960,14 +964,14 @@ def main():
     )
 
     def editar_selecionado():
-        # Abre a edição do livro selecionado.
+        """Abre a edição do livro selecionado."""
         livro = selecionar_livro(janela, tabela, livros)
 
         if livro is None:
             return
 
         def salvar_edicao(dados):
-            # Salva as alterações e atualiza a tabela.
+            """Salva as alterações e atualiza a tabela."""
 
             editar_registro(
                 livros,
@@ -981,7 +985,7 @@ def main():
         abrir_cadastro(janela, salvar_edicao, livro)
 
     def excluir_selecionado():
-        # Exclui o livro selecionado após a confirmação.
+        """ Exclui o livro selecionado após a confirmação."""
         livro = selecionar_livro(janela, tabela, livros)
 
         if livro is None:
@@ -1028,7 +1032,7 @@ def main():
     )
 
     def vender_selecionado():
-        # Registra a venda do livro selecionado:
+        """Registra a venda do livro selecionado:"""
 
         livro = selecionar_livro(janela, tabela, livros)
 
@@ -1044,7 +1048,7 @@ def main():
             return
 
         def salvar_venda(quantidade):
-            # Salva a venda e atualiza o acervo.
+            """ Salva a venda e atualiza o acervo."""
 
             total = registrar_venda_registro(
                 livros,
